@@ -35,16 +35,22 @@
   </div>
   <div id="sem-code">
     <h1>Página de retorno</h1>
-    <p>Esta página só recebe o retorno da autorização do Mercado Livre. Nada é enviado ou guardado aqui.</p>
+    <p>Esta página só recebe o retorno da autorização do Mercado Livre, da Shopee e do TikTok Shop. Nada é enviado ou guardado aqui.</p>
   </div>
 </main>
 <script>
   // Lê o ?code= só no seu navegador. Nada sai desta página.
-  var code = new URLSearchParams(location.search).get('code');
-  if (code && /^[A-Za-z0-9_\-]+$/.test(code)) {
+  // ?p=shopee / ?p=tiktok vem da URL de retorno cadastrada em cada app; sem p = Mercado Livre.
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  var shop = q.get('shop_id');
+  var p = q.get('p') || (shop ? 'shopee' : 'ml');
+  if (code && /^[A-Za-z0-9_.~\-]+$/.test(code)) {
     document.getElementById('sem-code').classList.add('hide');
     document.getElementById('com-code').classList.remove('hide');
     var cmd = 'npm run ml -- auth ' + code;
+    if (p === 'shopee' && /^\d+$/.test(shop || '')) cmd = 'npm run shopee -- auth ' + code + ' ' + shop;
+    if (p === 'tiktok') cmd = 'npm run tiktok -- auth ' + code;
     document.getElementById('cmd').textContent = cmd;
     document.getElementById('copiar').onclick = function () {
       navigator.clipboard.writeText(cmd).then(function () {
